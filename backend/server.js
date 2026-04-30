@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -22,12 +23,24 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = process.env.PORT || 3000;
 
   // Initialize Database
   await connectDB();
 
   // Middleware
+  
+  app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'https://indicatord-portal-sxkr.vercel.app'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+}));
+  app.options('*', cors());
+  
   app.use(express.json());
   app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
